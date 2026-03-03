@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Marcelo",
+    "chat": "593978789942",
+    "pollTitle": "Tareas Marcelo (hoy)",
+    "tasks": [
+      "Confirmar agenda de hoy",
+      "Enviar actualización de avance",
+      "Revisar pendientes y priorizar",
+      "Llamar / escribir para confirmar entrega",
+      "Cerrar tarea principal del día"
+    ]
+  }
+]
