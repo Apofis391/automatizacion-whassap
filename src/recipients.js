@@ -11,7 +11,12 @@ function toChatId(value) {
   if (raw.includes('@')) return raw;
   const digits = raw.replace(/\D/g, '');
   if (!digits) return null;
-  return `${digits}@c.us`;
+  // Atajo común en Ecuador: números móviles empiezan con 09xxxxxxxx.
+  // Si viene con 0 inicial (10 dígitos), lo normalizamos a 593 + 9 dígitos.
+  const normalizedDigits = (digits.length === 10 && digits.startsWith('0'))
+    ? `593${digits.slice(1)}`
+    : digits;
+  return `${normalizedDigits}@c.us`;
 }
 
 async function loadRecipientsFromFile() {
@@ -23,9 +28,10 @@ async function loadRecipientsFromFile() {
     .map((r) => {
       const name = String(r.name ?? '').trim();
       const chatId = toChatId(r.chat);
+      const reminderChatId = toChatId(r.reminderChat);
       const pollTitle = String(r.pollTitle ?? '').trim() || (name ? `Tareas ${name} (hoy)` : 'Tareas (hoy)');
       const tasks = Array.isArray(r.tasks) ? r.tasks.map((t) => String(t ?? '').trim()).filter(Boolean) : [];
-      return { name, chatId, pollTitle, tasks };
+      return { name, chatId, reminderChatId, pollTitle, tasks };
     })
     .filter((r) => r.chatId && r.tasks.length > 0);
 

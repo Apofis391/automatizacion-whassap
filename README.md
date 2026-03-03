@@ -55,7 +55,7 @@ Si no quieres usar `recipients.json`, puedes usar:
 
 ### Cómo poner TARGET_CHAT
 - **Contacto (recomendado para empezar):** pon solo dígitos con código país.
-  - Ej: `593987654321` (Ecuador)
+  - Ej: `593995685525` (Ecuador)
 - **Grupo:** necesitas el id que termina en `@g.us`.
   - Tip: inicia el bot, escribe `!debug` en ese chat, y el bot te responde con `from=...`.
   - Copia ese `from` como `TARGET_CHAT`.

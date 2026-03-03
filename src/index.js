@@ -76,7 +76,8 @@ async function sendReminderIfNeeded(client, recipient, tasks, rootState) {
   const selectedNames = Array.isArray(chatState.adminSelectedNames) ? chatState.adminSelectedNames : [];
   const pollTitle = recipient.pollTitle || (recipient.name ? `Tareas ${recipient.name} (hoy)` : 'Tareas (hoy)');
   const text = formatReminderForPoll(pollTitle, tasks, selectedNames);
-  await client.sendMessage(recipient.chatId, text);
+  const reminderTarget = recipient.reminderChatId || recipient.chatId;
+  await client.sendMessage(reminderTarget, text);
   chatState.lastReminderSentAt = nowIso();
 }
 
@@ -124,6 +125,7 @@ async function main() {
       .map((r) => ({
         name: String(r.name ?? '').trim(),
         chatId: String(r.chatId ?? '').trim(),
+        reminderChatId: String(r.reminderChatId ?? '').trim(),
         pollTitle: String(r.pollTitle ?? '').trim(),
         tasks: normalizeTasks(r.tasks)
       }))

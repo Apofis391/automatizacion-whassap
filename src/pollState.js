@@ -39,13 +39,44 @@ async function loadState(timeZone) {
     return normalizeState(JSON.parse(raw), timeZone);
   } catch (err) {
     if (err && err.code === 'ENOENT') return makeEmptyState(getDateInTimeZone(timeZone));
-    throw err;
+
+    // Si el JSON quedó corrupto (cortes, ediciones manuales, etc.), evitamos crashear.
+    // Guardamos una copia para inspección y reconstruimos estado limpio.
+    try {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const brokenPath = path.join(DATA_DIR, `state.broken.${stamp}.json`);
+      const raw = await fs.readFile(STATE_PATH, 'utf8');
+      await fs.writeFile(brokenPath, raw, 'utf8');
+    } catch (_) {
+      // ignore: best effort
+    }
+
+    try {
+      const empty = makeEmptyState(getDateInTimeZone(timeZone));
+      await saveState(empty);
+      return empty;
+    } catch (_) {
+      return makeEmptyState(getDateInTimeZone(timeZone));
+    }
   }
 }
 
 async function saveState(state) {
   await ensureDataDir();
-  await fs.writeFile(STATE_PATH, JSON.stringify(state, null, 2) + '\n', 'utf8');
+  const tmpPath = `${STATE_PATH}.tmp`;
+  const payload = JSON.stringify(state, null, 2) + '\n';
+  await fs.writeFile(tmpPath, payload, 'utf8');
+  try {
+    await fs.rename(tmpPath, STATE_PATH);
+  } catch (err) {
+    // En Windows puede fallar si el destino existe/está bloqueado momentáneamente.
+    try {
+      await fs.unlink(STATE_PATH);
+    } catch (_) {
+      // ignore
+    }
+    await fs.rename(tmpPath, STATE_PATH);
+  }
 }
 
 function ensureChatState(rootState, chatId) {
