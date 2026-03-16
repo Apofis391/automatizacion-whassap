@@ -5,6 +5,9 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 const RECIPIENTS_PATH = path.join(DATA_DIR, 'recipients.json');
 const TASKS_PATH = path.join(DATA_DIR, 'tasks.json');
 
+const { shouldUseDbFromEnv } = require('./db');
+const { loadRecipientsFromDb } = require('./recipientsDb');
+
 function toChatId(value) {
   const raw = String(value ?? '').trim();
   if (!raw) return null;
@@ -31,7 +34,33 @@ async function loadRecipientsFromFile() {
       const reminderChatId = toChatId(r.reminderChat);
       const pollTitle = String(r.pollTitle ?? '').trim() || (name ? `Tareas ${name} (hoy)` : 'Tareas (hoy)');
       const tasks = Array.isArray(r.tasks) ? r.tasks.map((t) => String(t ?? '').trim()).filter(Boolean) : [];
-      return { name, chatId, reminderChatId, pollTitle, tasks };
+
+      const introMessage = String(r.introMessage ?? '').trim();
+      const key = String(r.key ?? '').trim();
+      const dailyReset = (r.dailyReset === undefined) ? undefined : Boolean(r.dailyReset);
+      const didacticRequest = Boolean(r.didacticRequest);
+      const teacherName = String(r.teacherName ?? '').trim();
+      const courseName = String(r.courseName ?? '').trim();
+      const uploadLink = String(r.uploadLink ?? '').trim();
+      const presentationTemplateLink = String(r.presentationTemplateLink ?? '').trim();
+      const dueDate = String(r.dueDate ?? '').trim();
+
+      return {
+        name,
+        chatId,
+        reminderChatId,
+        pollTitle,
+        tasks,
+        introMessage,
+        key,
+        dailyReset,
+        didacticRequest,
+        teacherName,
+        courseName,
+        uploadLink,
+        presentationTemplateLink,
+        dueDate
+      };
     })
     .filter((r) => r.chatId && r.tasks.length > 0);
 
@@ -39,6 +68,10 @@ async function loadRecipientsFromFile() {
 }
 
 async function loadRecipients(env) {
+  if (shouldUseDbFromEnv(env)) {
+    return await loadRecipientsFromDb(env);
+  }
+
   try {
     return await loadRecipientsFromFile();
   } catch (err) {

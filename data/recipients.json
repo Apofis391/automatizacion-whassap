@@ -1,15 +1,30 @@
 [
   {
-    "name": "Marcelo",
-    "chat": "0978789942",
-    "reminderChat": "593995685525",
-    "pollTitle": "Tareas Marcelo (hoy)",
+    "name": "FABRICIO BORJA",
+    "chat": "0998012988",
+    "reminderChat": "0983998043",
+    "pollTitle": "Checklist Material Didáctico - Inteligencia Artificial 1",
+    "key": "IA1",
+    "dailyReset": false,
+    "didacticRequest": true,
+    "teacherName": "FABRICIO BORJA",
+    "courseName": "Inteligencia Artificial 1",
+    "uploadLink": "[Insertar aquí el link de carga]",
+    "presentationTemplateLink": "https://www.canva.com/design/DAHBydCG-I8/8_D4m3uHj-PKX_Bhqn5Kww/edit?utm_content=DAHBydCG-I8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton",
+    "dueDate": "19/03/2026",
     "tasks": [
-      "Confirmar agenda de hoy",
-      "Enviar actualización de avance",
-      "Revisar pendientes y priorizar",
-      "Llamar / escribir para confirmar entrega",
-      "Cerrar tarea principal del día"
+      "Semana 1 completa (PPT + recursos + videos + actividades)",
+        "Semana 4 completa (PPT + recursos + videos + actividades)",
+      "Semana 3 completa (PPT + recursos + videos + actividades)",
+      "Semana 4 completa (PPT + recursos + videos + actividades)",
+      "Semana 5 completa (PPT + recursos + videos + actividades)",
+      "Semana 6 completa (PPT + recursos + videos + actividades)",
+      "Semana 7 completa (PPT + recursos + videos + actividades)",
+      "Semana 8 completa (PPT + recursos + videos + actividades)",
+      "Video introductorio 4-8 min (objetivos, conceptos, resultados)",
+      "Presentaciones en formato INTEC (portada/espacios/cierre, “E” visible)",
+      "Sílabo y PEA actualizados y firmados",
+      "Bibliografía actualizada (≤5 años salvo clásicos; acceso legal)"
     ]
   }
 ]

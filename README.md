@@ -5,6 +5,9 @@ Esto automatiza WhatsApp Web con `whatsapp-web.js` (no es API oficial) para:
 - Reenviar recordatorios en un horario.
 - **Parar** los recordatorios cuando **tú (admin)** ya votaste **todas** las opciones de esa encuesta.
 
+Caso típico soportado:
+- **Solicitud de Material Didáctico (8 semanas)**: el bot envía un **mensaje inicial** (texto tipo correo) + una **encuesta** que funciona como checklist.
+
 ## Requisitos
 - Windows 10/11
 - Node.js LTS (ideal 18 o 20)
@@ -30,23 +33,57 @@ Edita `.env` y define al menos:
 ### Múltiples usuarios (recomendado)
 Edita [data/recipients.json](data/recipients.json) para definir varios destinatarios con tareas distintas.
 
-Ejemplo:
+Importante: WhatsApp Poll permite un máximo de **12 opciones**. Si pones más, el bot usa solo las primeras 12.
+
+Ejemplo (material didáctico):
 ```json
 [
   {
-    "name": "Marcelo",
-    "chat": "593978789942",
-    "pollTitle": "Tareas Marcelo (hoy)",
-    "tasks": ["Tarea A", "Tarea B", "Tarea C"]
+    "name": "Docente 1",
+    "chat": "593XXXXXXXXX",
+    "reminderChat": "593YYYYYYYYY",
+    "pollTitle": "Checklist Material Didáctico (8 semanas)",
+    "didacticRequest": true,
+    "teacherName": "Dra. Pérez",
+    "courseName": "Matemática I",
+    "uploadLink": "https://...",
+    "presentationTemplateLink": "https://...",
+    "dueDate": "30/03/2026",
+    "tasks": ["Semana 1 completa (...)", "Semana 2 completa (...)"]
   }
 ]
 ```
+
+Campos extra (opcionales) para el mensaje inicial:
+- `introMessage`: si lo defines, el bot enviará ese texto tal cual (1 vez al día).
+- Si no defines `introMessage` pero pones `didacticRequest=true` (o `teacherName`/`courseName`), el bot genera el mensaje con una plantilla.
+
+Defaults opcionales por `.env` (para no repetirlos por destinatario):
+- `INSTITUTE_NAME`, `UPLOAD_LINK`, `PRESENTATION_TEMPLATE_LINK`, `DUE_DATE`
+- `SENDER_NAME`, `SENDER_ROLE`, `SENDER_PHONE`
 
 Cada destinatario recibe su propia encuesta con sus tareas.
 
 Importante para que NO se confundan encuestas entre usuarios:
 - Define `pollTitle` incluyendo el nombre del usuario, por ejemplo: `"Tareas Marcelo (hoy)"`.
 - El bot manda 1 encuesta por destinatario (chat).
+
+### Modo Base de Datos (SQL Server / MSSQL)
+Si prefieres administrar docentes/materias/ítems y guardar el estado en SQL Server:
+
+- Ejecuta el script [sql/mssql_wa_schema.sql](sql/mssql_wa_schema.sql) en tu base (crea el esquema `wa.*`).
+- En tu `.env`, define al menos:
+  - `DB_ENGINE=mssql`
+  - `DB_NAME=...`
+  - `DB_HOST=...` (ej: `DESKTOP\\SQLEXPRESS` o `tcp:DESKTOP\\SQLEXPRESS`)
+  - `DB_USER=sa`
+  - `DB_PASSWORD=...`
+
+Cuando `DB_ENGINE=mssql` y `DB_NAME` están configurados:
+- Los destinatarios se cargan desde `wa.checklists` (y tablas relacionadas).
+- El estado (poll enviado, selección, completado, timestamps) se guarda en `wa.checklist_state` y `wa.checklist_item_status`.
+
+Nota: el esquema incluye `wa.admin_settings` y `wa.checklists.admin_id` para agrupar checklists por administrador.
 
 ### Modo simple (un solo chat)
 Si no quieres usar `recipients.json`, puedes usar:
@@ -98,6 +135,8 @@ En `.env`:
 - `START_HOUR=9`
 - `END_HOUR=21`
 - `TIMEZONE=America/Guayaquil`
+
+Nota: el corte es **estricto** a las `21:00` (si ya pasó `21:00`, no envía más aunque el proceso siga corriendo).
 
 ## Evitar spam a todos a la vez (lotes)
 Para que no envíe a todos los usuarios al mismo tiempo, el bot envía en lotes:

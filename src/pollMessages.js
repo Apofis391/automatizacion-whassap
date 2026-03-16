@@ -1,16 +1,18 @@
 function formatReminderForPoll(pollTitle, tasks, selectedNames) {
-  const selectedSet = new Set(selectedNames || []);
-  const pending = tasks.filter((t) => !selectedSet.has(t));
+  const title = String(pollTitle ?? '').trim() || 'Checklist';
+  const selectedSet = new Set((selectedNames || []).map((s) => String(s).trim()).filter(Boolean));
+
+  const pending = (tasks || [])
+    .map((t) => String(t ?? '').trim())
+    .filter(Boolean)
+    .filter((t) => !selectedSet.has(t));
 
   if (pending.length === 0) {
-    return `✅ "${pollTitle}": todo marcado. Gracias.`;
+    return `✅ ${title}\nTodo completo.`;
   }
 
-  const lines = [];
-  lines.push(`⏰ Recordatorio: marca en la encuesta -> ${pollTitle}`);
-  lines.push('Pendientes:');
-  for (const task of pending) lines.push(`- ${task}`);
-  return lines.join('\n');
+  // Formato solicitado: título + lista en texto (solo lo que falta).
+  return [title, ...pending].join('\n');
 }
 
 module.exports = {
